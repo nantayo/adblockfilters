@@ -1,0 +1,32 @@
+name: Analyze Sources
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 1 * *'
+      timezone: "Asia/Shanghai"
+
+jobs:
+  Analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@main
+
+      - name: Setup Python
+        uses: actions/setup-python@main
+        with:
+          python-version: "3.x"
+
+      - name: Install dependencies
+        run: |
+          pip install -U tld dnspython httpx
+
+      - name: Run analysis
+        run: python analyze_sources.py 2>&1 | tee source_report.txt
+
+      - name: Upload report
+        uses: actions/upload-artifact@main
+        with:
+          name: source-report
+          path: source_report.txt
